@@ -151,6 +151,64 @@
   }
   .reserve-box .k{font-size:13px;color:var(--ink-soft);margin-bottom:4px;}
   .reserve-box .v{font-size:18px;font-weight:600;font-family:'Source Serif 4', serif;}
+  /* ---- Imagen para el residente ---- */
+  .panel-residente{
+    margin-top:18px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:26px 28px;
+  }
+  .panel-residente .row3{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+  @media (max-width:700px){ .panel-residente .row3{grid-template-columns:1fr;} .panel-residente{padding:22px 20px;} }
+  input[type="text"]{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#fff;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  input[type="text"]:focus{outline:2px solid var(--brass);outline-offset:1px;}
+  .check{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 18px;cursor:pointer;}
+  .check input{width:18px;height:18px;accent-color:#1E8A96;}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px;}
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    border-radius:6px;
+    padding:12px 18px;
+    cursor:pointer;
+    border:1px solid #1E8A96;
+    background:#1E8A96;
+    color:#fff;
+  }
+  .btn.sec{background:#fff;color:#1E8A96;}
+  .btn:active{transform:translateY(1px);}
+  .aviso-copiado{font-size:12.5px;color:var(--good);margin-top:10px;min-height:1em;}
+  .modal{
+    position:fixed;inset:0;
+    background:rgba(20,28,24,.72);
+    display:none;
+    align-items:flex-start;justify-content:center;
+    overflow-y:auto;
+    padding:20px 14px 40px;
+    z-index:50;
+  }
+  .modal.abierto{display:flex;}
+  .modal-caja{
+    background:var(--panel);
+    border-radius:8px;
+    padding:16px;
+    max-width:480px;width:100%;
+  }
+  .modal-caja img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line);}
+  .modal-caja .acciones{margin-top:14px;}
+  .modal-caja .btn{flex:1 1 auto;}
+  .modal-caja .hint{font-size:12px;color:var(--ink-soft);margin:10px 0 0;line-height:1.4;}
   footer.note{
     max-width:880px;
     margin:16px auto 0;
@@ -208,15 +266,21 @@
         </div>
       </div>
 
-      <div class="field">
-        <label for="firmaDigital">Firma digital (CLP)</label>
-        <input type="number" id="firmaDigital" value="25000" step="1000" min="0">
+      <div class="row2">
+        <div class="field">
+          <label for="abonoCorretaje">Abono de corretaje en la reserva (CLP)</label>
+          <input type="number" id="abonoCorretaje" value="50000" step="1000" min="0">
+        </div>
+        <div class="field">
+          <label for="firmaDigital">Firma digital (CLP)</label>
+          <input type="number" id="firmaDigital" value="25000" step="1000" min="0">
+        </div>
       </div>
 
       <div class="field">
         <label for="reserva">Monto de reserva pagado por el interesado (CLP)</label>
         <input type="number" id="reserva" value="0" step="1000" min="0">
-        <p class="hint">Por defecto se sugiere la comisión de corretaje más la firma digital. Este monto se descuenta del pago en la entrega.</p>
+        <p class="hint">Por defecto se sugiere el abono de corretaje ($50.000) más la firma digital. Este monto se descuenta del pago en la entrega; el saldo de la comisión se paga en la entrega.</p>
       </div>
     </div>
 
@@ -225,14 +289,50 @@
       <ul class="ledger" id="ledger"></ul>
 
       <div class="reserve-box">
-        <div class="k">Sugerido a cobrar como reserva (= comisión de corretaje + firma digital)</div>
+        <div class="k">Sugerido a cobrar como reserva (= abono de corretaje + firma digital)</div>
         <div class="v" id="reservaSugerida">$0</div>
       </div>
     </div>
   </div>
 
+  <section class="panel-residente">
+    <p class="section-label">IMAGEN PARA ENVIAR AL RESIDENTE</p>
+    <div class="field">
+      <label for="nombreResidente">Nombre del interesado <span style="color:var(--ink-soft);font-weight:400">(opcional)</span></label>
+      <input type="text" id="nombreResidente" placeholder="Ej: María">
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="direccion">Dirección</label>
+        <input type="text" id="direccion" placeholder="Ej: Av. Santa Rosa 1234, Santiago">
+      </div>
+      <div class="field">
+        <label for="depto">N° depto</label>
+        <input type="text" id="depto" placeholder="Ej: 1205">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="incluirEntrega"> Incluir también el monto a pagar en la entrega</label>
+    <div class="acciones">
+      <button class="btn" id="btnImagen" type="button">Generar imagen</button>
+      <button class="btn sec" id="btnCopiar" type="button">Copiar datos bancarios</button>
+    </div>
+    <p class="aviso-copiado" id="avisoCopiado"></p>
+  </section>
+
+  <div class="modal" id="modal">
+    <div class="modal-caja">
+      <img id="imgResidente" alt="Información de reserva para el residente">
+      <div class="acciones">
+        <button class="btn" id="btnCompartir" type="button">Compartir</button>
+        <button class="btn sec" id="btnDescargar" type="button">Descargar</button>
+        <button class="btn sec" id="btnCerrar" type="button">Cerrar</button>
+      </div>
+      <p class="hint">En el iPhone, "Compartir" abre el menú para enviarla directo por WhatsApp. También puedes mantener presionada la imagen y elegir "Guardar en Fotos".</p>
+    </div>
+  </div>
+
   <footer class="note">
-    Prorrateo calculado desde el día de mudanza (inclusive) hasta el fin de mes. Comisión de corretaje = 50% del valor de arriendo + IVA (19%). La reserva incluye la comisión de corretaje y la firma digital, y se descuenta del total a pagar en la entrega.
+    Prorrateo calculado desde el día de mudanza (inclusive) hasta el fin de mes. Comisión de corretaje = 50% del valor de arriendo + IVA (19%). La reserva incluye un abono de la comisión de corretaje ($50.000) y la firma digital, y se descuenta del total a pagar en la entrega, donde se paga el saldo de la comisión.
   </footer>
 </div>
 
@@ -282,6 +382,7 @@ function actualizarCuotasDisponibles(){
   cuotasSelect.value = Math.min(actual, maxCuotas);
 }
 
+let ultimoCalculo = {};
 function calcular(){
   const valorArriendo = parseFloat(document.getElementById('valorArriendo').value) || 0;
   const diasMes = diasDelMes();
@@ -303,7 +404,8 @@ function calcular(){
   const comisionTotal = comisionNeta + iva;
 
   // sugerir reserva = comisión total + firma digital, si el usuario no la ha tocado manualmente
-  const reservaSugerida = comisionTotal + firmaDigital;
+  const abonoCorretaje = Math.min(parseFloat(document.getElementById('abonoCorretaje').value) || 0, comisionTotal);
+  const reservaSugerida = abonoCorretaje + firmaDigital;
   const reservaInput = document.getElementById('reserva');
   document.getElementById('reservaSugerida').textContent = fmt(reservaSugerida);
   if(!reservaInput.dataset.touched){
@@ -314,6 +416,9 @@ function calcular(){
   const totalEntradaBruto = montoProporcional + garantiaPorCuota + comisionTotal + firmaDigital;
   const totalEntregaNeto = totalEntradaBruto - reserva;
 
+  ultimoCalculo = {valorArriendo, diaMudanza, diasMes, mes: parseInt(mesSelect.value), anio: parseInt(anioSelect.value),
+    diasProporcionales, montoProporcional, garantiaPorCuota, cuotas, comisionTotal, abonoCorretaje, firmaDigital, reserva,
+    reservaEsSugerida: Math.round(reserva) === Math.round(reservaSugerida), totalEntregaNeto};
   const ledger = document.getElementById('ledger');
   ledger.innerHTML = '';
 
@@ -337,7 +442,7 @@ function calcular(){
 
   const minusLi = document.createElement('li');
   minusLi.className = 'minus';
-  minusLi.innerHTML = `<span class="k">(–) Reserva ya pagada<span class="sub">Incluye comisión de corretaje y firma digital</span></span><span class="v">– ${fmt(reserva)}</span>`;
+  minusLi.innerHTML = `<span class="k">(–) Reserva ya pagada<span class="sub">Abono de corretaje y firma digital</span></span><span class="v">– ${fmt(reserva)}</span>`;
   ledger.appendChild(minusLi);
 
   const totalLi = document.createElement('li');
@@ -357,7 +462,7 @@ document.getElementById('reserva').addEventListener('input', function(){
   calcular();
 });
 
-['valorArriendo','diaMudanza','firmaDigital'].forEach(id=>{
+['valorArriendo','diaMudanza','firmaDigital','abonoCorretaje'].forEach(id=>{
   document.getElementById(id).addEventListener('input', calcular);
 });
 mesSelect.addEventListener('change', calcular);
@@ -367,6 +472,254 @@ cuotasSelect.addEventListener('change', calcular);
 
 actualizarCuotasDisponibles();
 calcular();
+
+// ================= Imagen para el residente =================
+const CUENTA = {
+  titular: 'SyV SpA',
+  rut: '77.070.772-2',
+  banco: 'Banco de Chile – Edwards',
+  tipo: 'Cuenta corriente',
+  numero: '008510337902',
+  correo: 'barbara.diaz@sdorent.cl'
+};
+const TEAL = '#1E8A96', TEAL_OSCURO = '#156872', TEAL_SUAVE = '#E3F2F3';
+const TINTA = '#22302A', TINTA_SUAVE = '#5B6B62', LINEA = '#DCE3E1';
+const SANS = "'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif";
+const SERIF = "'Source Serif 4', Georgia, serif";
+
+function datosResidente(){
+  const dir = document.getElementById('direccion').value.trim();
+  const depto = document.getElementById('depto').value.trim();
+  const nombre = document.getElementById('nombreResidente').value.trim();
+  const unidad = [dir, depto ? 'Depto ' + depto : ''].filter(Boolean).join(', ');
+  const asunto = 'Reserva ' + (unidad || 'Dirección y N° Dpto');
+  return {dir, depto, nombre, unidad, asunto};
+}
+
+function envolver(ctx, texto, ancho){
+  const palabras = texto.split(' ');
+  const lineas = [];
+  let linea = '';
+  palabras.forEach(p=>{
+    const prueba = linea ? linea + ' ' + p : p;
+    if(ctx.measureText(prueba).width > ancho && linea){ lineas.push(linea); linea = p; }
+    else linea = prueba;
+  });
+  if(linea) lineas.push(linea);
+  return lineas;
+}
+
+function rect(ctx, x, y, w, h, r, relleno, borde){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+  if(relleno){ ctx.fillStyle = relleno; ctx.fill(); }
+  if(borde){ ctx.strokeStyle = borde; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+async function dibujarImagen(){
+  try{
+    await Promise.all([
+      document.fonts.load(`400 30px 'IBM Plex Sans'`),
+      document.fonts.load(`600 30px 'IBM Plex Sans'`),
+      document.fonts.load(`600 30px 'Source Serif 4'`)
+    ]);
+  }catch(e){}
+
+  const c = ultimoCalculo;
+  const d = datosResidente();
+  const W = 1080, M = 56, IN = W - M*2, P = 32;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = W; lienzo.height = 2400;
+  const ctx = lienzo.getContext('2d');
+  const izq = (t, x, y)=>{ ctx.textAlign = 'left'; ctx.fillText(t, x, y); };
+  const der = (t, x, y)=>{ ctx.textAlign = 'right'; ctx.fillText(t, x, y); ctx.textAlign = 'left'; };
+
+  ctx.fillStyle = '#F6F8F7';
+  ctx.fillRect(0, 0, W, lienzo.height);
+
+  // Encabezado
+  const altoHeader = 160;
+  const grad = ctx.createLinearGradient(0, 0, W, altoHeader);
+  grad.addColorStop(0, TEAL); grad.addColorStop(1, TEAL_OSCURO);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, altoHeader);
+  const logo = document.querySelector('.brand-logo');
+  rect(ctx, M, 34, 92, 92, 18, '#FFFFFF');
+  ctx.save(); rect(ctx, M+5, 39, 82, 82, 14); ctx.clip();
+  ctx.drawImage(logo, M+5, 39, 82, 82); ctx.restore();
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `600 46px ${SERIF}`;
+  izq('SDO Rent', M + 116, 82);
+  ctx.font = `400 25px ${SANS}`; ctx.fillStyle = 'rgba(255,255,255,.88)';
+  izq('Reserva de departamento', M + 116, 120);
+  const f = new Date();
+  ctx.font = `400 23px ${SANS}`;
+  der(`${String(f.getDate()).padStart(2,'0')}/${String(f.getMonth()+1).padStart(2,'0')}/${f.getFullYear()}`, W - M, 82);
+
+  let y = altoHeader + 66;
+
+  // Saludo + unidad
+  ctx.fillStyle = TINTA; ctx.font = `600 44px ${SERIF}`;
+  izq(d.nombre ? `¡Hola, ${d.nombre}!` : '¡Hola!', M, y);
+  y += 50;
+  ctx.font = `400 29px ${SANS}`; ctx.fillStyle = TINTA_SUAVE;
+  const intro = d.unidad
+    ? `Para reservar ${d.unidad}, solo transfiere este monto:`
+    : 'Para reservar tu departamento, solo transfiere este monto:';
+  envolver(ctx, intro, IN).forEach(l=>{ izq(l, M, y); y += 40; });
+  y += 2;
+
+  // Monto
+  const desglose = c.reservaEsSugerida
+    ? [['Abono comisión de corretaje', c.abonoCorretaje], ['Firma digital del contrato', c.firmaDigital]]
+    : [];
+  const altoMonto = 196 + desglose.length * 40 + (desglose.length ? 30 : 0);
+  rect(ctx, M, y, IN, altoMonto, 20, TEAL);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `600 92px ${SERIF}`; ctx.textAlign = 'center';
+  ctx.fillText(fmt(c.reserva), W/2, y + 112);
+  ctx.font = `400 24px ${SANS}`; ctx.fillStyle = 'rgba(255,255,255,.88)';
+  ctx.fillText('Se descuenta del pago el día de la entrega', W/2, y + 156);
+  ctx.textAlign = 'left';
+  if(desglose.length){
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(M + P, y + 186, IN - P*2, 2);
+    let yd = y + 228;
+    desglose.forEach(([k,v])=>{
+      ctx.font = `400 25px ${SANS}`; ctx.fillStyle = 'rgba(255,255,255,.92)'; izq(k, M + P, yd);
+      ctx.font = `500 25px ${SANS}`; ctx.fillStyle = '#FFFFFF'; der(fmt(v), W - M - P, yd);
+      yd += 40;
+    });
+  }
+  y += altoMonto + 26;
+
+  // Datos bancarios
+  const filasBanco = [
+    ['Titular', `${CUENTA.titular} (SDO Rent)`],
+    ['RUT', CUENTA.rut],
+    ['Banco', CUENTA.banco],
+    ['Cuenta corriente', CUENTA.numero],
+  ];
+  const altoBanco = 22 + filasBanco.length * 56;
+  rect(ctx, M, y, IN, altoBanco, 18, '#FFFFFF', LINEA);
+  let yb = y + 58;
+  filasBanco.forEach(([k,v], i)=>{
+    ctx.font = `400 26px ${SANS}`; ctx.fillStyle = TINTA_SUAVE; izq(k, M + P, yb);
+    const destacado = k === 'Cuenta corriente';
+    ctx.font = destacado ? `600 32px ${SANS}` : `500 28px ${SANS}`;
+    ctx.fillStyle = destacado ? TEAL_OSCURO : TINTA;
+    der(v, W - M - P, yb);
+    if(i < filasBanco.length - 1){ ctx.fillStyle = LINEA; ctx.fillRect(M + P, yb + 20, IN - P*2, 2); }
+    yb += 56;
+  });
+  y += altoBanco + 52;
+
+  // Comprobante
+  ctx.font = `400 26px ${SANS}`; ctx.fillStyle = TINTA;
+  const comp = `Envía el comprobante a ${CUENTA.correo} con el asunto "${d.asunto}" y te confirmamos la reserva.`;
+  envolver(ctx, comp, IN).forEach(l=>{ izq(l, M, y); y += 36; });
+  y += 14;
+
+  // Monto en la entrega (opcional)
+  if(document.getElementById('incluirEntrega').checked){
+    const extra = true;
+    const altoE = 74 + (extra ? 34 : 0);
+    rect(ctx, M, y, IN, altoE, 16, '#FFFFFF', LINEA);
+    ctx.font = `500 27px ${SANS}`; ctx.fillStyle = TINTA; izq('Pago el día de la entrega', M + P, y + 47);
+    ctx.font = `600 29px ${SANS}`; ctx.fillStyle = TEAL_OSCURO; der(fmt(c.totalEntregaNeto), W - M - P, y + 47);
+    if(extra){
+      ctx.font = `400 22px ${SANS}`; ctx.fillStyle = TINTA_SUAVE;
+      izq(`Incluye arriendo proporcional, ${c.cuotas > 1 ? `cuota 1 de ${c.cuotas} de la garantía` : 'garantía'} y saldo de corretaje.`, M + P, y + 84);
+    }
+    y += altoE + 22;
+  }
+
+  // Aviso de seguridad
+  ctx.font = `400 23px ${SANS}`;
+  const seg = `Transfiere solo a la cuenta a nombre de ${CUENTA.titular}, razón social de SDO Rent. Nunca pedimos depósitos a cuentas personales.`;
+  const lsSeg = envolver(ctx, seg, IN - 96);
+  const altoSeg = lsSeg.length*32 + 36;
+  rect(ctx, M, y, IN, altoSeg, 14, '#FFF7E6', '#EAD8AE');
+  ctx.fillStyle = '#9C7A3C';
+  const sx = M + 40, sy = y + altoSeg/2 - 24;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy); ctx.lineTo(sx + 18, sy + 7); ctx.lineTo(sx + 18, sy + 25);
+  ctx.quadraticCurveTo(sx + 18, sy + 40, sx, sy + 48); ctx.quadraticCurveTo(sx - 18, sy + 40, sx - 18, sy + 25);
+  ctx.lineTo(sx - 18, sy + 7); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#FFF7E6'; ctx.lineWidth = 4; ctx.beginPath();
+  ctx.moveTo(sx - 8, sy + 24); ctx.lineTo(sx - 2, sy + 30); ctx.lineTo(sx + 9, sy + 18); ctx.stroke();
+  ctx.fillStyle = '#6B5224';
+  lsSeg.forEach((l, i)=> izq(l, M + 80, y + 40 + i*32));
+  y += altoSeg + M;
+
+  const final = document.createElement('canvas');
+  final.width = W; final.height = y;
+  final.getContext('2d').drawImage(lienzo, 0, 0);
+  return final;
+}
+
+let blobActual = null;
+function nombreArchivo(){
+  const d = datosResidente();
+  const base = ('Reserva SDO Rent ' + (d.unidad || '')).trim().replace(/[\\/:*?"<>|,]+/g, '').replace(/\s+/g, '-');
+  return base + '.png';
+}
+
+document.getElementById('btnImagen').addEventListener('click', async ()=>{
+  const lienzo = await dibujarImagen();
+  lienzo.toBlob(blob=>{
+    blobActual = blob;
+    const img = document.getElementById('imgResidente');
+    if(img.src && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+    document.getElementById('modal').classList.add('abierto');
+    const archivo = new File([blob], nombreArchivo(), {type:'image/png'});
+    document.getElementById('btnCompartir').style.display =
+      (navigator.canShare && navigator.canShare({files:[archivo]})) ? '' : 'none';
+  }, 'image/png');
+});
+
+document.getElementById('btnCompartir').addEventListener('click', async ()=>{
+  if(!blobActual) return;
+  const archivo = new File([blobActual], nombreArchivo(), {type:'image/png'});
+  try{ await navigator.share({files:[archivo], title:'Reserva SDO Rent'}); }catch(e){}
+});
+
+document.getElementById('btnDescargar').addEventListener('click', ()=>{
+  if(!blobActual) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blobActual);
+  a.download = nombreArchivo();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+});
+
+document.getElementById('btnCerrar').addEventListener('click', ()=> document.getElementById('modal').classList.remove('abierto'));
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id === 'modal') e.target.classList.remove('abierto'); });
+
+document.getElementById('btnCopiar').addEventListener('click', async ()=>{
+  const c = ultimoCalculo, d = datosResidente();
+  const texto =
+`Datos para reservar${d.unidad ? ' ' + d.unidad : ''}:
+Monto: ${fmt(c.reserva)}
+
+${CUENTA.titular} (SDO Rent)
+RUT: ${CUENTA.rut}
+${CUENTA.banco}
+${CUENTA.tipo} N° ${CUENTA.numero}
+
+Envía el comprobante a ${CUENTA.correo}
+Asunto: ${d.asunto}`;
+  const aviso = document.getElementById('avisoCopiado');
+  try{
+    await navigator.clipboard.writeText(texto);
+    aviso.textContent = 'Datos copiados. Pégalos en WhatsApp junto con la imagen.';
+  }catch(e){
+    window.prompt('Copia estos datos:', texto);
+  }
+  setTimeout(()=> aviso.textContent = '', 4000);
+});
 </script>
 </body>
 </html>
